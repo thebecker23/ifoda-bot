@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFODA · Agronom Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0A0E14;
+  --paper: #F5F2EC;
+  --paper2: #EDE8DC;
+  --gold: #C9A84C;
+  --gold2: #E8C97A;
+  --olive: #2D4A22;
+  --olive2: #4A7A35;
+  --olive3: #6B9C4A;
+  --red: #C0392B;
+  --blue: #1A4A7A;
+  --mid: #8A8070;
+  --light: #E8E4DC;
+  --white: #FDFAF4;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 100vh;
+}
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+.app {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 900px 500px at 50% 10%, rgba(74, 122, 53, 0.12), transparent 70%),
+    radial-gradient(ellipse 700px 400px at 20% 90%, rgba(201, 168, 76, 0.08), transparent 70%),
+    var(--ink);
+}
+
+/* Header */
+.app-header {
+  padding: 20px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(245, 242, 236, 0.08);
+  background: rgba(10, 14, 20, 0.6);
+  backdrop-filter: blur(8px);
+}
+.h-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.h-mark {
+  width: 36px; height: 36px;
+  background: var(--olive2);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--paper);
+  font-size: 14px;
+}
+.h-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.h-name small {
+  display: block;
+  font-size: 10px;
+  color: rgba(245, 242, 236, 0.5);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  margin-top: 2px;
+}
+.h-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.h-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(74, 122, 53, 0.15);
+  border: 1px solid rgba(107, 156, 74, 0.3);
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--olive3);
+}
+.h-status.off {
+  background: rgba(192, 57, 43, 0.15);
+  border-color: rgba(192, 57, 43, 0.3);
+  color: #E87766;
+}
+.h-status .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--olive3);
+  animation: pulse 2s infinite;
+}
+.h-status.off .dot { background: var(--red); animation: none; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-family: 'Sora', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid rgba(245, 242, 236, 0.15);
+  background: transparent;
+  color: rgba(245, 242, 236, 0.8);
+}
+.btn:hover { background: rgba(245, 242, 236, 0.05); }
+
+/* Main layout */
+.main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 48px;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* Agronom phone card on left */
+.agronom-phone-wrap {
+  position: sticky;
+  top: 32px;
+}
+.phone-label {
+  text-align: center;
+  margin-bottom: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 236, 0.5);
+}
+.phone-label .dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--olive3);
+  margin-right: 8px;
+  animation: pulse 2s infinite;
+}
+.phone {
+  width: 360px;
+  height: 740px;
+  background: #111;
+  border-radius: 42px;
+  padding: 12px;
+  margin: 0 auto;
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(245, 242, 236, 0.1);
+  position: relative;
+}
+.phone::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 28px;
+  background: #000;
+  border-radius: 14px;
+  z-index: 10;
+}
+.screen {
+  width: 100%;
+  height: 100%;
+  background: #E7EBF0;
+  border-radius: 32px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.tg-header {
+  background: var(--olive);
+  color: white;
+  padding: 48px 14px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.tg-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--olive3);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+.tg-name { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.tg-status { font-size: 10px; opacity: 0.8; margin-top: 2px; }
+
+.dashboard {
+  padding: 14px 12px;
+  flex: 1;
+  overflow-y: auto;
+  background: var(--paper);
+}
+.dash-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.dm-card {
+  background: white;
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid rgba(10, 14, 20, 0.05);
+}
+.dm-label { font-size: 9px; color: var(--mid); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.dm-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--olive);
+  line-height: 1;
+  transition: all 0.4s;
+}
+.dm-value.bumped { color: var(--olive3); transform: scale(1.08); }
+.dm-sub { font-size: 9px; color: var(--mid); margin-top: 3px; }
+
+.dm-notification {
+  background: white;
+  border-radius: 10px;
+  padding: 12px;
+  border-left: 3px solid var(--gold);
+  margin-bottom: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  animation: notif-in 0.5s ease-out;
+}
+.dm-notification.completed { border-left-color: var(--olive2); }
+@keyframes notif-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+.dmn-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.dmn-type {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.dm-notification.completed .dmn-type { color: var(--olive2); }
+.dmn-time { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--mid); }
+.dmn-user { font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.dmn-detail { font-size: 10px; color: var(--mid); line-height: 1.5; }
+.dmn-detail .k { color: var(--olive); font-weight: 600; }
+
+.dm-empty {
+  text-align: center;
+  padding: 20px 14px;
+  font-size: 11px;
+  color: var(--mid);
+  background: white;
+  border-radius: 10px;
+  border: 1px dashed rgba(10, 14, 20, 0.08);
+}
+
+/* Right side — detailed view */
+.detail-panel {
+  background: rgba(245, 242, 236, 0.03);
+  border: 1px solid rgba(245, 242, 236, 0.08);
+  border-radius: 16px;
+  padding: 32px;
+}
+.dp-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--paper);
+  margin-bottom: 4px;
+}
+.dp-sub {
+  font-size: 13px;
+  color: rgba(245, 242, 236, 0.5);
+  margin-bottom: 24px;
+}
+
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.dp-stat {
+  background: rgba(245, 242, 236, 0.04);
+  border: 1px solid rgba(245, 242, 236, 0.08);
+  border-radius: 12px;
+  padding: 18px;
+}
+.dps-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 236, 0.4);
+  margin-bottom: 8px;
+}
+.dps-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--gold2);
+  line-height: 1;
+  transition: all 0.5s;
+}
+.dps-value.bumped { color: var(--olive3); }
+.dps-sub {
+  font-size: 11px;
+  color: rgba(245, 242, 236, 0.5);
+  margin-top: 6px;
+}
+
+.dp-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--paper);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dp-section-title .badge {
+  background: rgba(201, 168, 76, 0.15);
+  color: var(--gold2);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+}
+
+.dp-events {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.dp-event {
+  background: rgba(245, 242, 236, 0.03);
+  border: 1px solid rgba(245, 242, 236, 0.08);
+  border-radius: 10px;
+  padding: 14px 16px;
+  animation: notif-in 0.4s ease-out;
+}
+.dp-event.new { border-left: 3px solid var(--gold); }
+.dp-event.done { border-left: 3px solid var(--olive3); }
+.dpe-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.dpe-type {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dp-event.new .dpe-type { color: var(--gold2); }
+.dp-event.done .dpe-type { color: var(--olive3); }
+.dpe-time { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(245, 242, 236, 0.4); }
+.dpe-user { font-size: 14px; font-weight: 600; color: var(--paper); margin-bottom: 4px; }
+.dpe-detail { font-size: 12px; color: rgba(245, 242, 236, 0.65); line-height: 1.6; }
+.dpe-detail .k { color: var(--gold2); font-weight: 500; }
+
+/* API settings modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10, 14, 20, 0.85);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 20px;
+  max-width: 540px;
+  width: 100%;
+  padding: 36px;
+}
+.modal-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.modal-sub { font-size: 14px; color: var(--mid); line-height: 1.6; margin-bottom: 20px; }
+.modal-field { margin-bottom: 14px; }
+.modal-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mid);
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+}
+.modal-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(10, 14, 20, 0.12);
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  background: white;
+}
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.modal-btn {
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.modal-btn.primary { background: var(--olive); color: white; }
+
+@media (max-width: 1100px) {
+  .main { grid-template-columns: 1fr; }
+  .agronom-phone-wrap { position: static; }
+}
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="setupModal">
+  <div class="modal">
+    <div class="modal-title">Подключение к боту</div>
+    <div class="modal-sub">Введите URL вашего бота на Render. Он выглядит как <code style="background:rgba(0,0,0,0.05);padding:2px 6px;border-radius:3px">https://ifoda-bot-xxxx.onrender.com</code>.</div>
+    <div class="modal-field">
+      <label class="modal-label">API URL бота</label>
+      <input type="text" class="modal-input" id="apiUrlInput" placeholder="https://ifoda-bot-xxxx.onrender.com">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="saveApiUrl()">Подключить</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header class="app-header">
+    <div class="h-brand">
+      <div class="h-mark">АК</div>
+      <div class="h-name">IFODA · Dashboard<small>Агроном · Наманганская область</small></div>
+    </div>
+    <div class="h-controls">
+      <div class="h-status" id="apiStatus"><div class="dot"></div><span>Подключаюсь...</span></div>
+      <button class="btn" onclick="openSetup()">⚙ Настройки</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- Left: Agronom phone -->
+    <div class="agronom-phone-wrap">
+      <div class="phone-label"><span class="dot"></span>Мобильное приложение</div>
+      <div class="phone">
+        <div class="screen">
+          <div class="tg-header">
+            <div class="tg-avatar">АК</div>
+            <div>
+              <div class="tg-name">Ахмедов Камол</div>
+              <div class="tg-status">агроном · Наманган</div>
+            </div>
+          </div>
+          <div class="dashboard">
+            <div class="dash-metrics">
+              <div class="dm-card">
+                <div class="dm-label">Пользователей</div>
+                <div class="dm-value" id="pMUsers">0</div>
+                <div class="dm-sub" id="pMUsersSub">за сегодня</div>
+              </div>
+              <div class="dm-card">
+                <div class="dm-label">Консультации</div>
+                <div class="dm-value" id="pMCons">0</div>
+                <div class="dm-sub">с рекомендацией</div>
+              </div>
+              <div class="dm-card">
+                <div class="dm-label">Заказов</div>
+                <div class="dm-value" id="pMOrders">0</div>
+                <div class="dm-sub">оформлено</div>
+              </div>
+              <div class="dm-card">
+                <div class="dm-label">GMV, тыс сум</div>
+                <div class="dm-value" id="pMGmv">0</div>
+                <div class="dm-sub">в демо</div>
+              </div>
+            </div>
+            <div id="phoneFeed">
+              <div class="dm-empty">Уведомления появятся, когда фермер начнёт взаимодействовать с ботом</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Detail panel -->
+    <div class="detail-panel">
+      <div class="dp-title">Живая лента региона</div>
+      <div class="dp-sub">События из Telegram-бота в реальном времени. Обновление каждые 2 секунды.</div>
+
+      <div class="dp-grid">
+        <div class="dp-stat">
+          <div class="dps-label">Пользователей</div>
+          <div class="dps-value" id="dUsers">0</div>
+          <div class="dps-sub">зарегистрировано</div>
+        </div>
+        <div class="dp-stat">
+          <div class="dps-label">Консультации</div>
+          <div class="dps-value" id="dCons">0</div>
+          <div class="dps-sub">с рекомендацией ИИ</div>
+        </div>
+        <div class="dp-stat">
+          <div class="dps-label">Заказов</div>
+          <div class="dps-value" id="dOrders">0</div>
+          <div class="dps-sub">оформлено</div>
+        </div>
+        <div class="dp-stat">
+          <div class="dps-label">GMV, сум</div>
+          <div class="dps-value" id="dGmv">0</div>
+          <div class="dps-sub">сумма заказов</div>
+        </div>
+      </div>
+
+      <div class="dp-section-title">
+        Лента событий <span class="badge" id="eventsBadge">0 событий</span>
+      </div>
+      <div class="dp-events" id="eventsFeed">
+        <div class="dm-empty">Ожидание событий от Telegram-бота...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  apiUrl: localStorage.getItem("ifoda_api_url") || null,
+  lastEventId: 0,
+  eventsShown: [],
+};
+
+function init() {
+  if (!state.apiUrl) {
+    openSetup();
+  } else {
+    updateStatus(null, "connecting");
+    startPolling();
+  }
+}
+
+function openSetup() {
+  const m = document.getElementById("setupModal");
+  if (state.apiUrl) document.getElementById("apiUrlInput").value = state.apiUrl;
+  m.classList.add("show");
+  setTimeout(() => document.getElementById("apiUrlInput").focus(), 100);
+}
+
+function saveApiUrl() {
+  let url = document.getElementById("apiUrlInput").value.trim();
+  if (!url) { alert("Введите URL"); return; }
+  if (!url.startsWith("http")) url = "https://" + url;
+  url = url.replace(/\/+$/, "");
+  state.apiUrl = url;
+  localStorage.setItem("ifoda_api_url", url);
+  document.getElementById("setupModal").classList.remove("show");
+  state.lastEventId = 0;
+  state.eventsShown = [];
+  document.getElementById("eventsFeed").innerHTML = '<div class="dm-empty">Ожидание событий...</div>';
+  document.getElementById("phoneFeed").innerHTML = '<div class="dm-empty">Уведомления появятся, когда фермер начнёт взаимодействовать с ботом</div>';
+  startPolling();
+}
+
+function updateStatus(ok, msg) {
+  const el = document.getElementById("apiStatus");
+  if (ok === true) {
+    el.classList.remove("off");
+    el.innerHTML = '<div class="dot"></div><span>Бот онлайн</span>';
+  } else if (ok === false) {
+    el.classList.add("off");
+    el.innerHTML = '<div class="dot"></div><span>Бот offline · проверьте URL</span>';
+  } else {
+    el.classList.remove("off");
+    el.innerHTML = '<div class="dot"></div><span>Подключаюсь...</span>';
+  }
+}
+
+let pollingTimer = null;
+
+function startPolling() {
+  if (pollingTimer) clearInterval(pollingTimer);
+  poll();
+  pollingTimer = setInterval(poll, 2000);
+}
+
+async function poll() {
+  try {
+    const r = await fetch(`${state.apiUrl}/api/events?since=${state.lastEventId}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const data = await r.json();
+    updateStatus(true);
+
+    // Обновляем метрики
+    await updateStats();
+
+    // Обрабатываем новые события
+    for (const ev of data.events) {
+      if (state.eventsShown.includes(ev.id)) continue;
+      state.eventsShown.push(ev.id);
+      state.lastEventId = Math.max(state.lastEventId, ev.id);
+      renderEvent(ev);
+    }
+  } catch (err) {
+    console.error("Polling error:", err);
+    updateStatus(false);
+  }
+}
+
+async function updateStats() {
+  try {
+    const r = await fetch(`${state.apiUrl}/api/stats`, { cache: "no-store" });
+    if (!r.ok) return;
+    const s = await r.json();
+    bump("dUsers", s.users);
+    bump("dCons", s.consultations);
+    bump("dOrders", s.orders);
+    bump("dGmv", s.gmv_sum.toLocaleString("ru"));
+
+    bump("pMUsers", s.users);
+    bump("pMCons", s.consultations);
+    bump("pMOrders", s.orders);
+    bump("pMGmv", Math.round(s.gmv_sum / 1000));
+  } catch(e) {}
+}
+
+function bump(id, newVal) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const old = el.textContent;
+  if (old !== String(newVal)) {
+    el.textContent = newVal;
+    el.classList.add("bumped");
+    setTimeout(() => el.classList.remove("bumped"), 1400);
+  }
+}
+
+function renderEvent(ev) {
+  // Обновляем ленту на большой панели
+  const feed = document.getElementById("eventsFeed");
+  const empty = feed.querySelector(".dm-empty");
+  if (empty) empty.remove();
+
+  const div = document.createElement("div");
+  const type = ev.type;
+  div.className = "dp-event " + (type === "new_user" ? "new" : "done");
+
+  const typeLabel = type === "new_user" ? "🔔 Новый пользователь" : "✅ Консультация завершена";
+  const p = ev.payload;
+
+  let detail = "";
+  if (type === "new_user") {
+    const farmsText = (p.farms || []).map(f => `${f.culture} — ${f.area} га`).join(" · ") || "площади не указаны";
+    detail = `
+      ${p.phone || ""} · ${p.city || ""}, ${p.region || ""}<br>
+      <span class="k">${farmsText}</span>
+    `;
+  } else {
+    detail = `
+      Рекомендовано: <span class="k">${p.product} · ${p.qty} ${p.unit}</span><br>
+      Заказ № ${p.order_num} · <span class="k">${Number(p.total).toLocaleString("ru")} сум</span><br>
+      ${p.delivery} · ${p.payment}
+    `;
+  }
+
+  div.innerHTML = `
+    <div class="dpe-head">
+      <div class="dpe-type">${typeLabel}</div>
+      <div class="dpe-time">${ev.time}</div>
+    </div>
+    <div class="dpe-user">${p.farm_name || p.user_name || p.name}</div>
+    <div class="dpe-detail">${detail}</div>
+  `;
+  feed.insertBefore(div, feed.firstChild);
+
+  // И на мобильном превью — в упрощённом виде
+  const phoneFeed = document.getElementById("phoneFeed");
+  const phoneEmpty = phoneFeed.querySelector(".dm-empty");
+  if (phoneEmpty) phoneEmpty.remove();
+
+  const nDiv = document.createElement("div");
+  nDiv.className = "dm-notification " + (type === "consult_done" ? "completed" : "");
+  nDiv.innerHTML = `
+    <div class="dmn-head">
+      <div class="dmn-type">${typeLabel}</div>
+      <div class="dmn-time">${ev.time}</div>
+    </div>
+    <div class="dmn-user">${p.farm_name || p.user_name || p.name}</div>
+    <div class="dmn-detail">${type === "new_user"
+      ? (p.farms || []).map(f => `${f.culture} — ${f.area} га`).join(" · ") || "—"
+      : `<span class="k">${p.product}</span> · ${Number(p.total).toLocaleString("ru")} сум`}</div>
+  `;
+  phoneFeed.insertBefore(nDiv, phoneFeed.firstChild);
+
+  // Обновляем счётчик событий
+  document.getElementById("eventsBadge").textContent =
+    `${state.eventsShown.length} событи${state.eventsShown.length === 1 ? "е" : "й"}`;
+}
+
+init();
+</script>
+
+</body>
+</html>
