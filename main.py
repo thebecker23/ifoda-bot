@@ -35,7 +35,8 @@ from aiogram.types import (
 )
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from pathlib import Path
 
 # ═══════════════════════════════════════════════════════════
 # CONFIG
@@ -686,12 +687,26 @@ app.add_middleware(
 
 @app.get("/")
 async def root():
-    return {"status": "ok", "bot": "IFODA Agro AI", "events_count": len(EVENTS)}
+    return {"status": "ok", "bot": "IFODA Agro AI", "events_count": len(EVENTS), "dashboard": "/agronom"}
 
 
 @app.get("/health")
 async def health():
     return {"ok": True}
+
+
+@app.get("/agronom")
+async def agronom_dashboard():
+    """Отдаёт HTML-дашборд агронома."""
+    path = Path(__file__).parent / "agronom.html"
+    return FileResponse(path, media_type="text/html")
+
+
+@app.get("/dashboard")
+async def dashboard_alias():
+    """Алиас для /agronom."""
+    path = Path(__file__).parent / "agronom.html"
+    return FileResponse(path, media_type="text/html")
 
 
 @app.get("/api/events")

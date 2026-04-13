@@ -563,6 +563,15 @@ const state = {
 };
 
 function init() {
+  // Если открыты по http/https — используем origin этого же сервера как API
+  // (когда файл отдаётся самим ботом через /agronom)
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    state.apiUrl = window.location.origin;
+    updateStatus(null, "connecting");
+    startPolling();
+    return;
+  }
+  // Иначе (открыт как файл file://) — спрашиваем URL через модалку
   if (!state.apiUrl) {
     openSetup();
   } else {
