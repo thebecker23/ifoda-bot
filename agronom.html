@@ -3,445 +3,539 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IFODA · Agronom Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>IFODA · Агроном</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ink: #0A0E14;
-  --paper: #F5F2EC;
-  --paper2: #EDE8DC;
-  --gold: #C9A84C;
-  --gold2: #E8C97A;
-  --olive: #2D4A22;
-  --olive2: #4A7A35;
-  --olive3: #6B9C4A;
-  --red: #C0392B;
-  --blue: #1A4A7A;
-  --mid: #8A8070;
-  --light: #E8E4DC;
-  --white: #FDFAF4;
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --text-primary: #1D1D1F;
+  --text-secondary: #6E6E73;
+  --text-tertiary: #86868B;
+  --accent: #2D4A22;
+  --accent-2: #4A7A35;
+  --accent-3: #6B9C4A;
+  --success: #34C759;
+  --info: #007AFF;
+  --danger: #FF3B30;
+  --tint-success: rgba(52, 199, 89, 0.12);
+  --tint-info: rgba(0, 122, 255, 0.12);
 }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'Sora', sans-serif;
-  background: var(--ink);
-  color: var(--paper);
-  min-height: 100vh;
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  height: 100vh;
+  overflow: hidden;
 }
-.mono { font-family: 'JetBrains Mono', monospace; }
+
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 
 .app {
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse 900px 500px at 50% 10%, rgba(74, 122, 53, 0.12), transparent 70%),
-    radial-gradient(ellipse 700px 400px at 20% 90%, rgba(201, 168, 76, 0.08), transparent 70%),
-    var(--ink);
+  height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
-/* Header */
-.app-header {
-  padding: 20px 48px;
+/* ═══ HEADER ═══ */
+.header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(245, 242, 236, 0.08);
-  background: rgba(10, 14, 20, 0.6);
-  backdrop-filter: blur(8px);
-}
-.h-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.h-mark {
-  width: 36px; height: 36px;
-  background: var(--olive2);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
-  color: var(--paper);
-  font-size: 14px;
-}
-.h-name {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.h-name small {
-  display: block;
-  font-size: 10px;
-  color: rgba(245, 242, 236, 0.5);
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  margin-top: 2px;
-}
-.h-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.h-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  background: rgba(74, 122, 53, 0.15);
-  border: 1px solid rgba(107, 156, 74, 0.3);
-  border-radius: 6px;
-  font-size: 11px;
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--olive3);
-}
-.h-status.off {
-  background: rgba(192, 57, 43, 0.15);
-  border-color: rgba(192, 57, 43, 0.3);
-  color: #E87766;
-}
-.h-status .dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--olive3);
-  animation: pulse 2s infinite;
-}
-.h-status.off .dot { background: var(--red); animation: none; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-.btn {
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-family: 'Sora', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  border: 1px solid rgba(245, 242, 236, 0.15);
-  background: transparent;
-  color: rgba(245, 242, 236, 0.8);
-}
-.btn:hover { background: rgba(245, 242, 236, 0.05); }
-
-/* Main layout */
-.main {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 32px 48px;
-  display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 40px;
-  align-items: start;
+  flex-shrink: 0;
 }
 
-/* Agronom phone card on left */
-.agronom-phone-wrap {
-  position: sticky;
-  top: 32px;
-}
-.phone-label {
-  text-align: center;
-  margin-bottom: 14px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: rgba(245, 242, 236, 0.5);
-}
-.phone-label .dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--olive3);
-  margin-right: 8px;
-  animation: pulse 2s infinite;
-}
-.phone {
-  width: 360px;
-  height: 740px;
-  background: #111;
-  border-radius: 42px;
-  padding: 12px;
-  margin: 0 auto;
-  box-shadow:
-    0 40px 80px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(245, 242, 236, 0.1);
-  position: relative;
-}
-.phone::before {
-  content: '';
-  position: absolute;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100px;
-  height: 28px;
-  background: #000;
-  border-radius: 14px;
-  z-index: 10;
-}
-.screen {
-  width: 100%;
-  height: 100%;
-  background: #E7EBF0;
-  border-radius: 32px;
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-.tg-header {
-  background: var(--olive);
-  color: white;
-  padding: 48px 14px 12px;
+.brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-shrink: 0;
 }
-.tg-avatar {
-  width: 38px; height: 38px;
-  border-radius: 50%;
-  background: var(--olive3);
-  color: white;
+
+.brand-mark {
+  width: 34px; height: 34px;
+  background: var(--accent);
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: white;
   font-weight: 700;
   font-size: 13px;
-}
-.tg-name { font-size: 14px; font-weight: 600; line-height: 1.2; }
-.tg-status { font-size: 10px; opacity: 0.8; margin-top: 2px; }
-
-.dashboard {
-  padding: 14px 12px;
-  flex: 1;
-  overflow-y: auto;
-  background: var(--paper);
-}
-.dash-metrics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.dm-card {
-  background: white;
-  border-radius: 10px;
-  padding: 12px;
-  border: 1px solid rgba(10, 14, 20, 0.05);
-}
-.dm-label { font-size: 9px; color: var(--mid); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
-.dm-value {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--olive);
-  line-height: 1;
-  transition: all 0.4s;
-}
-.dm-value.bumped { color: var(--olive3); transform: scale(1.08); }
-.dm-sub { font-size: 9px; color: var(--mid); margin-top: 3px; }
-
-.dm-notification {
-  background: white;
-  border-radius: 10px;
-  padding: 12px;
-  border-left: 3px solid var(--gold);
-  margin-bottom: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-  animation: notif-in 0.5s ease-out;
-}
-.dm-notification.completed { border-left-color: var(--olive2); }
-@keyframes notif-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
-.dmn-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.dmn-type {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-.dm-notification.completed .dmn-type { color: var(--olive2); }
-.dmn-time { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--mid); }
-.dmn-user { font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
-.dmn-detail { font-size: 10px; color: var(--mid); line-height: 1.5; }
-.dmn-detail .k { color: var(--olive); font-weight: 600; }
-
-.dm-empty {
-  text-align: center;
-  padding: 20px 14px;
-  font-size: 11px;
-  color: var(--mid);
-  background: white;
-  border-radius: 10px;
-  border: 1px dashed rgba(10, 14, 20, 0.08);
+  letter-spacing: -0.02em;
 }
 
-/* Right side — detailed view */
-.detail-panel {
-  background: rgba(245, 242, 236, 0.03);
-  border: 1px solid rgba(245, 242, 236, 0.08);
-  border-radius: 16px;
-  padding: 32px;
-}
-.dp-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--paper);
-  margin-bottom: 4px;
-}
-.dp-sub {
-  font-size: 13px;
-  color: rgba(245, 242, 236, 0.5);
-  margin-bottom: 24px;
-}
-
-.dp-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  margin-bottom: 28px;
-}
-.dp-stat {
-  background: rgba(245, 242, 236, 0.04);
-  border: 1px solid rgba(245, 242, 236, 0.08);
-  border-radius: 12px;
-  padding: 18px;
-}
-.dps-label {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(245, 242, 236, 0.4);
-  margin-bottom: 8px;
-}
-.dps-value {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 32px;
-  font-weight: 600;
-  color: var(--gold2);
-  line-height: 1;
-  transition: all 0.5s;
-}
-.dps-value.bumped { color: var(--olive3); }
-.dps-sub {
-  font-size: 11px;
-  color: rgba(245, 242, 236, 0.5);
-  margin-top: 6px;
-}
-
-.dp-section-title {
+.brand-name {
   font-size: 14px;
   font-weight: 600;
-  color: var(--paper);
-  margin-bottom: 14px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 1px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--tint-success);
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #2D7A3F;
+}
+
+.status-pill.off {
+  background: rgba(255, 59, 48, 0.12);
+  color: var(--danger);
+}
+
+.status-pill .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: pulse-soft 2s infinite;
+}
+
+.status-pill.off .dot { background: var(--danger); animation: none; }
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.icon-btn {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 15px;
+  transition: background 0.15s;
+}
+
+.icon-btn:hover { background: rgba(0, 0, 0, 0.05); color: var(--text-primary); }
+
+/* ═══ HERO ═══ */
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.hero-greeting {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.hero-meta {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.dp-section-title .badge {
-  background: rgba(201, 168, 76, 0.15);
-  color: var(--gold2);
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
-.dp-events {
+.hero-meta .sep {
+  width: 3px; height: 3px;
+  background: var(--text-tertiary);
+  border-radius: 50%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.hero-badge b {
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+/* ═══ STATS ═══ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.stat-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--hairline);
+  transition: transform 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-1px);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  letter-spacing: -0.005em;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s, transform 0.4s;
+}
+
+.stat-value.bumped {
+  color: var(--accent-2);
+  transform: scale(1.04);
+}
+
+.stat-value .unit {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+/* ═══ MAIN GRID ═══ */
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 16px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 520px;
-  overflow-y: auto;
-  padding-right: 4px;
+  overflow: hidden;
+  min-height: 0;
 }
-.dp-event {
-  background: rgba(245, 242, 236, 0.03);
-  border: 1px solid rgba(245, 242, 236, 0.08);
-  border-radius: 10px;
-  padding: 14px 16px;
-  animation: notif-in 0.4s ease-out;
-}
-.dp-event.new { border-left: 3px solid var(--gold); }
-.dp-event.done { border-left: 3px solid var(--olive3); }
-.dpe-head {
+
+.panel-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
 }
-.dpe-type {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.dp-event.new .dpe-type { color: var(--gold2); }
-.dp-event.done .dpe-type { color: var(--olive3); }
-.dpe-time { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(245, 242, 236, 0.4); }
-.dpe-user { font-size: 14px; font-weight: 600; color: var(--paper); margin-bottom: 4px; }
-.dpe-detail { font-size: 12px; color: rgba(245, 242, 236, 0.65); line-height: 1.6; }
-.dpe-detail .k { color: var(--gold2); font-weight: 500; }
 
-/* API settings modal */
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.panel-meta {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* ═══ FEED ═══ */
+.event {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--hairline);
+  align-items: start;
+  animation: event-in 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.event:last-child { border-bottom: none; }
+.event:hover { background: rgba(0, 0, 0, 0.015); }
+
+@keyframes event-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.event-icon {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.event-icon.new { background: var(--tint-info); color: var(--info); }
+.event-icon.done { background: var(--tint-success); color: #2D7A3F; }
+
+.event-body { min-width: 0; }
+
+.event-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+  flex-wrap: wrap;
+}
+
+.event-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.event-tag {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.event-tag.new { color: var(--info); }
+.event-tag.done { color: #2D7A3F; }
+
+.event-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.event-detail .accent {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.event-time {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.feed-empty {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.feed-empty .icon {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  font-size: 18px;
+  color: var(--text-tertiary);
+}
+
+.feed-empty-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.feed-empty-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  max-width: 280px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+/* ═══ REQUESTS ═══ */
+.request-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.request-row:last-child { border-bottom: none; }
+
+.request-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  grid-column: 1 / -1;
+}
+
+.request-name {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--text-primary);
+}
+
+.request-count {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.request-bar-track {
+  grid-column: 1 / -1;
+  height: 5px;
+  background: var(--bg);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.request-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent-3));
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ═══ MODAL ═══ */
 .modal-overlay {
-  position: fixed; inset: 0;
-  background: rgba(10, 14, 20, 0.85);
-  backdrop-filter: blur(8px);
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   display: none;
   align-items: center;
   justify-content: center;
   z-index: 100;
   padding: 20px;
 }
+
 .modal-overlay.show { display: flex; }
+
 .modal {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--surface);
   border-radius: 20px;
-  max-width: 540px;
+  max-width: 480px;
   width: 100%;
-  padding: 36px;
+  padding: 32px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
 }
-.modal-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
-.modal-sub { font-size: 14px; color: var(--mid); line-height: 1.6; margin-bottom: 20px; }
-.modal-field { margin-bottom: 14px; }
+
+.modal-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+
+.modal-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.modal-field { margin-bottom: 16px; }
+
 .modal-label {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mid);
-  font-weight: 600;
-  margin-bottom: 6px;
   display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
 }
+
 .modal-input {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid rgba(10, 14, 20, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 10px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 13px;
-  background: white;
+  color: var(--text-primary);
 }
-.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+.modal-input:focus { outline: none; border-color: var(--accent); }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
 .modal-btn {
-  padding: 12px 22px;
+  padding: 10px 20px;
   border-radius: 10px;
-  font-family: 'Sora', sans-serif;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
-  border: none;
+  letter-spacing: -0.01em;
 }
-.modal-btn.primary { background: var(--olive); color: white; }
 
-@media (max-width: 1100px) {
-  .main { grid-template-columns: 1fr; }
-  .agronom-phone-wrap { position: static; }
+.modal-btn.primary {
+  background: var(--accent);
+  color: white;
+}
+
+.modal-btn.primary:hover { background: var(--accent-2); }
+
+/* Responsive for smaller laptops */
+@media (max-height: 720px) {
+  .app { padding: 16px 24px; gap: 14px; }
+  .hero-greeting { font-size: 22px; }
+  .stat-card { padding: 12px 16px; }
+  .stat-value { font-size: 24px; }
+  .panel-head { padding: 10px 16px; }
+  .event { padding: 10px 16px; }
 }
 </style>
 </head>
@@ -449,10 +543,10 @@ body {
 
 <div class="modal-overlay" id="setupModal">
   <div class="modal">
-    <div class="modal-title">Подключение к боту</div>
-    <div class="modal-sub">Введите URL вашего бота на Render. Он выглядит как <code style="background:rgba(0,0,0,0.05);padding:2px 6px;border-radius:3px">https://ifoda-bot-xxxx.onrender.com</code>.</div>
+    <div class="modal-title">Подключение</div>
+    <div class="modal-sub">Введите URL вашего бота на Render. Например: <span class="mono" style="background:var(--bg);padding:2px 6px;border-radius:4px;font-size:12px">https://ifoda-bot-xxxx.onrender.com</span></div>
     <div class="modal-field">
-      <label class="modal-label">API URL бота</label>
+      <label class="modal-label">URL сервиса</label>
       <input type="text" class="modal-input" id="apiUrlInput" placeholder="https://ifoda-bot-xxxx.onrender.com">
     </div>
     <div class="modal-actions">
@@ -462,122 +556,156 @@ body {
 </div>
 
 <div class="app">
-  <header class="app-header">
-    <div class="h-brand">
-      <div class="h-mark">АК</div>
-      <div class="h-name">IFODA · Dashboard<small>Агроном · Наманганская область</small></div>
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">If</div>
+      <div>
+        <div class="brand-name">IFODA</div>
+        <div class="brand-sub">Агроном · Наманган</div>
+      </div>
     </div>
-    <div class="h-controls">
-      <div class="h-status" id="apiStatus"><div class="dot"></div><span>Подключаюсь...</span></div>
-      <button class="btn" onclick="openSetup()">⚙ Настройки</button>
+    <div class="header-actions">
+      <div class="status-pill" id="apiStatus"><div class="dot"></div><span>Онлайн</span></div>
+      <button class="icon-btn" onclick="openSetup()" title="Настройки">⚙</button>
     </div>
   </header>
 
+  <!-- Hero -->
+  <div class="hero">
+    <div>
+      <div class="hero-greeting" id="greeting">Доброе утро, Камол</div>
+      <div class="hero-meta">
+        <span id="dateText">15 апреля 2026</span>
+        <span class="sep"></span>
+        <span>Наманганская область</span>
+      </div>
+    </div>
+    <div class="hero-badge">
+      52 фермера <b>активно</b>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Пользователи</div>
+      <div class="stat-value" id="mUsers">0</div>
+      <div class="stat-sub">зарегистрировано</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Консультации</div>
+      <div class="stat-value" id="mCons">0</div>
+      <div class="stat-sub">с рекомендацией ИИ</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Заказы</div>
+      <div class="stat-value" id="mOrders">0</div>
+      <div class="stat-sub">оформлено</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">GMV</div>
+      <div class="stat-value" id="mGmv">0<span class="unit">сум</span></div>
+      <div class="stat-sub">сумма заказов</div>
+    </div>
+  </div>
+
+  <!-- Main: Feed + Top requests -->
   <div class="main">
-    <!-- Left: Agronom phone -->
-    <div class="agronom-phone-wrap">
-      <div class="phone-label"><span class="dot"></span>Мобильное приложение</div>
-      <div class="phone">
-        <div class="screen">
-          <div class="tg-header">
-            <div class="tg-avatar">АК</div>
-            <div>
-              <div class="tg-name">Ахмедов Камол</div>
-              <div class="tg-status">агроном · Наманган</div>
-            </div>
-          </div>
-          <div class="dashboard">
-            <div class="dash-metrics">
-              <div class="dm-card">
-                <div class="dm-label">Пользователей</div>
-                <div class="dm-value" id="pMUsers">0</div>
-                <div class="dm-sub" id="pMUsersSub">за сегодня</div>
-              </div>
-              <div class="dm-card">
-                <div class="dm-label">Консультации</div>
-                <div class="dm-value" id="pMCons">0</div>
-                <div class="dm-sub">с рекомендацией</div>
-              </div>
-              <div class="dm-card">
-                <div class="dm-label">Заказов</div>
-                <div class="dm-value" id="pMOrders">0</div>
-                <div class="dm-sub">оформлено</div>
-              </div>
-              <div class="dm-card">
-                <div class="dm-label">GMV, тыс сум</div>
-                <div class="dm-value" id="pMGmv">0</div>
-                <div class="dm-sub">в демо</div>
-              </div>
-            </div>
-            <div id="phoneFeed">
-              <div class="dm-empty">Уведомления появятся, когда фермер начнёт взаимодействовать с ботом</div>
-            </div>
-          </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">События</div>
+        <div class="panel-meta" id="eventsMeta">обновляется в реальном времени</div>
+      </div>
+      <div class="panel-body" id="feed">
+        <div class="feed-empty">
+          <div class="icon">⌛</div>
+          <div class="feed-empty-title">Ожидаем активности</div>
+          <div class="feed-empty-sub">События появятся, когда фермеры начнут взаимодействовать с ботом</div>
         </div>
       </div>
     </div>
 
-    <!-- Right: Detail panel -->
-    <div class="detail-panel">
-      <div class="dp-title">Живая лента региона</div>
-      <div class="dp-sub">События из Telegram-бота в реальном времени. Обновление каждые 2 секунды.</div>
-
-      <div class="dp-grid">
-        <div class="dp-stat">
-          <div class="dps-label">Пользователей</div>
-          <div class="dps-value" id="dUsers">0</div>
-          <div class="dps-sub">зарегистрировано</div>
-        </div>
-        <div class="dp-stat">
-          <div class="dps-label">Консультации</div>
-          <div class="dps-value" id="dCons">0</div>
-          <div class="dps-sub">с рекомендацией ИИ</div>
-        </div>
-        <div class="dp-stat">
-          <div class="dps-label">Заказов</div>
-          <div class="dps-value" id="dOrders">0</div>
-          <div class="dps-sub">оформлено</div>
-        </div>
-        <div class="dp-stat">
-          <div class="dps-label">GMV, сум</div>
-          <div class="dps-value" id="dGmv">0</div>
-          <div class="dps-sub">сумма заказов</div>
-        </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Топ запросов</div>
+        <div class="panel-meta">апрель</div>
       </div>
-
-      <div class="dp-section-title">
-        Лента событий <span class="badge" id="eventsBadge">0 событий</span>
-      </div>
-      <div class="dp-events" id="eventsFeed">
-        <div class="dm-empty">Ожидание событий от Telegram-бота...</div>
+      <div class="panel-body">
+        <div class="request-row">
+          <div class="request-top">
+            <div class="request-name">Паутинный клещ · хлопок</div>
+            <div class="request-count">24</div>
+          </div>
+          <div class="request-bar-track"><div class="request-bar-fill" style="width: 100%"></div></div>
+        </div>
+        <div class="request-row">
+          <div class="request-top">
+            <div class="request-name">Вредная черепашка · пшеница</div>
+            <div class="request-count">18</div>
+          </div>
+          <div class="request-bar-track"><div class="request-bar-fill" style="width: 75%"></div></div>
+        </div>
+        <div class="request-row">
+          <div class="request-top">
+            <div class="request-name">Милдью · виноград</div>
+            <div class="request-count">12</div>
+          </div>
+          <div class="request-bar-track"><div class="request-bar-fill" style="width: 50%"></div></div>
+        </div>
+        <div class="request-row">
+          <div class="request-top">
+            <div class="request-name">Фитофтороз · томаты</div>
+            <div class="request-count">8</div>
+          </div>
+          <div class="request-bar-track"><div class="request-bar-fill" style="width: 33%"></div></div>
+        </div>
+        <div class="request-row">
+          <div class="request-top">
+            <div class="request-name">Гоммоз · хлопок</div>
+            <div class="request-count">6</div>
+          </div>
+          <div class="request-bar-track"><div class="request-bar-fill" style="width: 25%"></div></div>
+        </div>
       </div>
     </div>
   </div>
+
 </div>
 
 <script>
 const state = {
   apiUrl: localStorage.getItem("ifoda_api_url") || null,
   lastEventId: 0,
-  eventsShown: [],
+  shownEvents: new Set(),
 };
 
 function init() {
-  // Если открыты по http/https — используем origin этого же сервера как API
-  // (когда файл отдаётся самим ботом через /agronom)
+  updateGreeting();
+  updateDate();
+
   if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
     state.apiUrl = window.location.origin;
-    updateStatus(null, "connecting");
     startPolling();
     return;
   }
-  // Иначе (открыт как файл file://) — спрашиваем URL через модалку
-  if (!state.apiUrl) {
-    openSetup();
-  } else {
-    updateStatus(null, "connecting");
-    startPolling();
-  }
+
+  if (!state.apiUrl) openSetup();
+  else startPolling();
+}
+
+function updateGreeting() {
+  const h = new Date().getHours();
+  let greet = "Доброе утро";
+  if (h >= 12 && h < 18) greet = "Добрый день";
+  else if (h >= 18 || h < 5) greet = "Добрый вечер";
+  document.getElementById("greeting").textContent = `${greet}, Камол`;
+}
+
+function updateDate() {
+  const months = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  const d = new Date();
+  document.getElementById("dateText").textContent = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 function openSetup() {
@@ -596,23 +724,19 @@ function saveApiUrl() {
   localStorage.setItem("ifoda_api_url", url);
   document.getElementById("setupModal").classList.remove("show");
   state.lastEventId = 0;
-  state.eventsShown = [];
-  document.getElementById("eventsFeed").innerHTML = '<div class="dm-empty">Ожидание событий...</div>';
-  document.getElementById("phoneFeed").innerHTML = '<div class="dm-empty">Уведомления появятся, когда фермер начнёт взаимодействовать с ботом</div>';
+  state.shownEvents = new Set();
+  resetFeed();
   startPolling();
 }
 
-function updateStatus(ok, msg) {
+function setStatus(ok) {
   const el = document.getElementById("apiStatus");
-  if (ok === true) {
+  if (ok) {
     el.classList.remove("off");
-    el.innerHTML = '<div class="dot"></div><span>Бот онлайн</span>';
-  } else if (ok === false) {
-    el.classList.add("off");
-    el.innerHTML = '<div class="dot"></div><span>Бот offline · проверьте URL</span>';
+    el.innerHTML = '<div class="dot"></div><span>Онлайн</span>';
   } else {
-    el.classList.remove("off");
-    el.innerHTML = '<div class="dot"></div><span>Подключаюсь...</span>';
+    el.classList.add("off");
+    el.innerHTML = '<div class="dot"></div><span>Нет связи</span>';
   }
 }
 
@@ -625,26 +749,35 @@ function startPolling() {
 }
 
 async function poll() {
+  if (!state.apiUrl) return;
   try {
     const r = await fetch(`${state.apiUrl}/api/events?since=${state.lastEventId}`, { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const data = await r.json();
-    updateStatus(true);
+    setStatus(true);
 
-    // Обновляем метрики
     await updateStats();
 
-    // Обрабатываем новые события
-    for (const ev of data.events) {
-      if (state.eventsShown.includes(ev.id)) continue;
-      state.eventsShown.push(ev.id);
+    for (const ev of (data.events || [])) {
+      if (state.shownEvents.has(ev.id)) continue;
+      state.shownEvents.add(ev.id);
       state.lastEventId = Math.max(state.lastEventId, ev.id);
       renderEvent(ev);
     }
+
+    document.getElementById("eventsMeta").textContent =
+      state.shownEvents.size === 0
+        ? "обновляется в реальном времени"
+        : `${state.shownEvents.size} ${plural(state.shownEvents.size, ['событие', 'события', 'событий'])} в сессии`;
+
   } catch (err) {
-    console.error("Polling error:", err);
-    updateStatus(false);
+    setStatus(false);
   }
+}
+
+function plural(n, forms) {
+  const cases = [2, 0, 1, 1, 1, 2];
+  return forms[(n%100>4 && n%100<20) ? 2 : cases[Math.min(n%10, 5)]];
 }
 
 async function updateStats() {
@@ -652,89 +785,89 @@ async function updateStats() {
     const r = await fetch(`${state.apiUrl}/api/stats`, { cache: "no-store" });
     if (!r.ok) return;
     const s = await r.json();
-    bump("dUsers", s.users);
-    bump("dCons", s.consultations);
-    bump("dOrders", s.orders);
-    bump("dGmv", s.gmv_sum.toLocaleString("ru"));
-
-    bump("pMUsers", s.users);
-    bump("pMCons", s.consultations);
-    bump("pMOrders", s.orders);
-    bump("pMGmv", Math.round(s.gmv_sum / 1000));
-  } catch(e) {}
+    bump("mUsers", s.users);
+    bump("mCons", s.consultations);
+    bump("mOrders", s.orders);
+    bumpGmv(s.gmv_sum);
+  } catch (e) {}
 }
 
 function bump(id, newVal) {
   const el = document.getElementById(id);
   if (!el) return;
-  const old = el.textContent;
-  if (old !== String(newVal)) {
+  if (el.textContent !== String(newVal)) {
     el.textContent = newVal;
     el.classList.add("bumped");
     setTimeout(() => el.classList.remove("bumped"), 1400);
   }
 }
 
+function bumpGmv(sum) {
+  const el = document.getElementById("mGmv");
+  const formatted = Number(sum).toLocaleString('ru-RU');
+  const newHtml = `${formatted}<span class="unit">сум</span>`;
+  if (el.innerHTML !== newHtml) {
+    el.innerHTML = newHtml;
+    el.classList.add("bumped");
+    setTimeout(() => el.classList.remove("bumped"), 1400);
+  }
+}
+
+function resetFeed() {
+  const feed = document.getElementById("feed");
+  feed.innerHTML = `
+    <div class="feed-empty">
+      <div class="icon">⌛</div>
+      <div class="feed-empty-title">Ожидаем активности</div>
+      <div class="feed-empty-sub">События появятся, когда фермеры начнут взаимодействовать с ботом</div>
+    </div>`;
+}
+
 function renderEvent(ev) {
-  // Обновляем ленту на большой панели
-  const feed = document.getElementById("eventsFeed");
-  const empty = feed.querySelector(".dm-empty");
+  const feed = document.getElementById("feed");
+  const empty = feed.querySelector(".feed-empty");
   if (empty) empty.remove();
 
-  const div = document.createElement("div");
-  const type = ev.type;
-  div.className = "dp-event " + (type === "new_user" ? "new" : "done");
-
-  const typeLabel = type === "new_user" ? "🔔 Новый пользователь" : "✅ Консультация завершена";
   const p = ev.payload;
+  const isNew = ev.type === "new_user";
+  const eventEl = document.createElement("div");
+  eventEl.className = "event";
 
   let detail = "";
-  if (type === "new_user") {
-    const farmsText = (p.farms || []).map(f => `${f.culture} — ${f.area} га`).join(" · ") || "площади не указаны";
+  let title = "";
+
+  if (isNew) {
+    title = p.farm_name || p.name || "Новый пользователь";
+    const farms = (p.farms || []).map(f => `${f.culture} ${f.area}\u00A0га`).join(" · ");
     detail = `
-      ${p.phone || ""} · ${p.city || ""}, ${p.region || ""}<br>
-      <span class="k">${farmsText}</span>
+      <span class="accent">${p.name || ""}</span>
+      ${p.phone ? `· ${p.phone}` : ""}
+      ${p.city || p.region ? `· ${p.city || ""}${p.region ? `, ${p.region}` : ""}` : ""}
+      ${farms ? `<br>${farms}` : ""}
     `;
   } else {
+    title = p.farm_name || p.user_name || "Консультация";
     detail = `
-      Рекомендовано: <span class="k">${p.product} · ${p.qty} ${p.unit}</span><br>
-      Заказ № ${p.order_num} · <span class="k">${Number(p.total).toLocaleString("ru")} сум</span><br>
-      ${p.delivery} · ${p.payment}
+      Препарат: <span class="accent">${p.product || "—"}</span>
+      ${p.qty ? `· ${p.qty} ${p.unit || "л"}` : ""}<br>
+      Заказ № ${p.order_num || "—"} · <span class="accent">${Number(p.total || 0).toLocaleString('ru-RU')} сум</span>
+      ${p.delivery ? `· ${p.delivery}` : ""}
     `;
   }
 
-  div.innerHTML = `
-    <div class="dpe-head">
-      <div class="dpe-type">${typeLabel}</div>
-      <div class="dpe-time">${ev.time}</div>
+  eventEl.innerHTML = `
+    <div class="event-icon ${isNew ? 'new' : 'done'}">${isNew ? '✚' : '✓'}</div>
+    <div class="event-body">
+      <div class="event-head">
+        <div class="event-title">${title}</div>
+        <div class="event-tag ${isNew ? 'new' : 'done'}">${isNew ? 'Регистрация' : 'Заказ'}</div>
+      </div>
+      <div class="event-detail">${detail}</div>
     </div>
-    <div class="dpe-user">${p.farm_name || p.user_name || p.name}</div>
-    <div class="dpe-detail">${detail}</div>
+    <div class="event-time">${ev.time}</div>
   `;
-  feed.insertBefore(div, feed.firstChild);
 
-  // И на мобильном превью — в упрощённом виде
-  const phoneFeed = document.getElementById("phoneFeed");
-  const phoneEmpty = phoneFeed.querySelector(".dm-empty");
-  if (phoneEmpty) phoneEmpty.remove();
-
-  const nDiv = document.createElement("div");
-  nDiv.className = "dm-notification " + (type === "consult_done" ? "completed" : "");
-  nDiv.innerHTML = `
-    <div class="dmn-head">
-      <div class="dmn-type">${typeLabel}</div>
-      <div class="dmn-time">${ev.time}</div>
-    </div>
-    <div class="dmn-user">${p.farm_name || p.user_name || p.name}</div>
-    <div class="dmn-detail">${type === "new_user"
-      ? (p.farms || []).map(f => `${f.culture} — ${f.area} га`).join(" · ") || "—"
-      : `<span class="k">${p.product}</span> · ${Number(p.total).toLocaleString("ru")} сум`}</div>
-  `;
-  phoneFeed.insertBefore(nDiv, phoneFeed.firstChild);
-
-  // Обновляем счётчик событий
-  document.getElementById("eventsBadge").textContent =
-    `${state.eventsShown.length} событи${state.eventsShown.length === 1 ? "е" : "й"}`;
+  feed.insertBefore(eventEl, feed.firstChild);
 }
 
 init();
